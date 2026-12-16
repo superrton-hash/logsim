@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#123B35">
+<meta name="description" content="Logística Operacional | LOG SIM – Operações em Movimento.">
+<title>Logística Operacional | LOG SIM</title>
+<style>
+:root{--forest:#123B35;--blue:#123B66;--green:#48A878;--gray:#DCE4E2;--gold:#E5B84B;--white:#fff;--ink:#18312e}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;font-family:Inter,Arial,sans-serif;color:var(--ink);background:#f5f8f7;line-height:1.6}
+a{color:inherit;text-decoration:none}.wrap{width:min(1160px,90%);margin:auto}
+header{background:rgba(18,59,53,.97);color:white;position:sticky;top:0;z-index:10;box-shadow:0 8px 28px #0b282333}
+.nav{min-height:76px;display:flex;align-items:center;justify-content:space-between;gap:20px}
+.brand{font-size:1.35rem;font-weight:900;letter-spacing:.08em}.brand span{color:var(--gold)}
+nav{display:flex;gap:25px;font-size:.92rem;font-weight:700}nav a:hover{color:var(--gold)}
+.hero{position:relative;overflow:hidden;color:white;background:linear-gradient(115deg,#123B35 0%,#123B66 72%,#1b5d68 100%);padding:90px 0 100px}
+.hero:before,.hero:after{content:"";position:absolute;border-radius:50%;border:1px solid #ffffff22;width:420px;height:420px;right:-100px;top:-180px}
+.hero:after{width:260px;height:260px;right:110px;top:150px;border-color:#48a87855}
+.hero-content{position:relative;z-index:1;max-width:760px}
+.eyebrow{display:inline-flex;align-items:center;gap:10px;color:var(--gold);font-weight:800;text-transform:uppercase;letter-spacing:.15em;font-size:.78rem}
+.eyebrow:before{content:"";width:30px;height:3px;background:var(--green)}
+h1{font-size:clamp(2.4rem,6vw,4.7rem);line-height:1.04;letter-spacing:-.045em;margin:20px 0}
+.hero p{font-size:1.13rem;color:#e3eeeb;max-width:650px}
+.actions{display:flex;gap:14px;flex-wrap:wrap;margin-top:30px}
+.btn{display:inline-block;padding:13px 21px;border-radius:7px;font-weight:800;background:var(--gold);color:#18312e}
+.btn.outline{background:transparent;color:white;border:1px solid #ffffff80}
+section{padding:76px 0}.section-head{max-width:700px;margin-bottom:34px}
+.kicker{font-size:.78rem;color:#31835e;font-weight:900;letter-spacing:.14em;text-transform:uppercase}
+h2{font-size:clamp(1.8rem,4vw,2.7rem);line-height:1.12;color:var(--forest);margin:9px 0 14px;letter-spacing:-.03em}
+.lead{font-size:1.05rem;color:#526762}
+.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+.card{background:white;border:1px solid #e0e9e5;border-radius:13px;padding:25px;box-shadow:0 10px 30px #123b3509}
+.card-mark{display:block;width:42px;height:5px;border-radius:9px;background:linear-gradient(90deg,var(--green),var(--gold));margin-bottom:22px}
+.card h3,.step h3{margin:0 0 8px;color:var(--blue);font-size:1.08rem}.card p,.step p{margin:0;color:#5d706b;font-size:.95rem}
+.process{background:#eaf1ee}.steps{display:grid;grid-template-columns:repeat(2,1fr);gap:15px}
+.step{display:flex;gap:18px;background:white;border-radius:11px;padding:22px;align-items:flex-start}
+.step b{font-size:1.2rem;color:#31835e;background:#e4f2e9;border-radius:9px;padding:8px 10px}
+.benefits{background:linear-gradient(115deg,var(--forest),var(--blue));color:white}
+.benefits h2{color:white}.benefits .kicker{color:var(--gold)}.benefit-layout{display:grid;grid-template-columns:1fr 1fr;gap:35px;align-items:center}
+.benefit-list{list-style:none;padding:0;margin:0;display:grid;gap:13px}
+.benefit-list li{padding:14px 16px;border:1px solid #ffffff30;border-radius:8px;background:#ffffff0b}
+.benefit-list li:before{content:"✓";color:var(--gold);font-weight:900;margin-right:12px}
+.cta{text-align:center;background:white}.cta-panel{padding:45px 25px;border-radius:16px;background:linear-gradient(120deg,#eaf4ee,#edf2f8);border:1px solid #dce8e2}
+.cta h2{margin-top:0}.cta p{max-width:680px;margin:0 auto 24px;color:#526762}
+footer{background:#0c2d29;color:#d5e3df;padding:28px 0;font-size:.9rem}
+.footer-inner{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap}footer strong{color:white;letter-spacing:.08em}
+@media(max-width:760px){nav{gap:12px;font-size:.8rem}.cards,.steps,.benefit-layout{grid-template-columns:1fr}.hero{padding:70px 0 78px}section{padding:58px 0}}
+@media(max-width:480px){.nav{align-items:flex-start;padding:18px 0;flex-direction:column}nav{flex-wrap:wrap}.hero p{font-size:1rem}}
+@media print{header{position:static}.actions{display:none}body{background:white}section{break-inside:avoid}}
+</style>
+</head>
+<body>
+<header><div class="wrap nav"><a class="brand" href="#inicio">LOG <span>SIM</span></a>
+<nav aria-label="Navegação principal"><a href="#solucao">Solução</a><a href="#atuacao">Atuação</a><a href="#processo">Processo</a><a href="#contato">Contato</a></nav></div></header>
+<main>
+<section class="hero" id="inicio"><div class="wrap hero-content">
+<div class="eyebrow">Soluções em logística industrial</div><h1>Logística Operacional</h1><p>Organização e movimentação de materiais para uma operação mais fluida.</p>
+<div class="actions"><a class="btn" href="#contato">Solicitar atendimento</a><a class="btn outline" href="#solucao">Conheça a solução</a></div>
+</div></section>
+<section id="solucao"><div class="wrap"><div class="section-head"><div class="kicker">A solução LOG SIM</div><h2>Eficiência operacional em cada etapa.</h2><p class="lead">Apoio às atividades de recebimento, organização, separação, movimentação e distribuição de materiais, contribuindo para melhorar o fluxo operacional e a disponibilidade dos recursos nos pontos de utilização.</p></div>
+<div class="cards"><article class="card"><span class="card-mark"></span><h3>Recebimento e conferência</h3><p>Apoio à recepção e identificação dos materiais, conforme procedimentos definidos pelo cliente.</p></article><article class="card"><span class="card-mark"></span><h3>Organização de materiais</h3><p>Acondicionamento e organização de itens para facilitar identificação, acesso e movimentação.</p></article><article class="card"><span class="card-mark"></span><h3>Separação de demandas</h3><p>Preparação de materiais conforme solicitações, ordens de serviço ou prioridades operacionais.</p></article><article class="card"><span class="card-mark"></span><h3>Movimentação interna</h3><p>Apoio ao deslocamento de materiais entre áreas, setores e pontos de consumo.</p></article><article class="card"><span class="card-mark"></span><h3>Distribuição operacional</h3><p>Encaminhamento dos materiais aos locais indicados, seguindo fluxos e orientações estabelecidos.</p></article><article class="card"><span class="card-mark"></span><h3>Registros e acompanhamento</h3><p>Suporte aos controles e registros operacionais acordados com o cliente.</p></article></div></div></section>
+<section class="process" id="processo"><div class="wrap"><div class="section-head"><div class="kicker">Como funciona</div><h2>Uma operação organizada do início ao fim.</h2><p class="lead">Atuação planejada, comunicação clara e acompanhamento das demandas conforme as necessidades de cada operação.</p></div>
+<div class="steps"><div class="step"><b>01</b><div><h3>Mapeamento da demanda</h3><p>Entendimento do fluxo, dos materiais envolvidos e dos pontos de recebimento e utilização.</p></div></div><div class="step"><b>02</b><div><h3>Organização do fluxo</h3><p>Alinhamento de prioridades, identificação, separação e locais de armazenamento temporário.</p></div></div><div class="step"><b>03</b><div><h3>Movimentação e distribuição</h3><p>Execução das atividades conforme procedimentos, orientações e requisitos de segurança.</p></div></div><div class="step"><b>04</b><div><h3>Acompanhamento operacional</h3><p>Verificação das entregas internas e comunicação de ocorrências ou necessidades de ajuste.</p></div></div></div></div></section>
+<section class="benefits" id="atuacao"><div class="wrap benefit-layout"><div><div class="kicker">Compromisso operacional</div><h2>Mais controle, confiança e continuidade.</h2><p style="color:#dce9e5">A LOG SIM atua com foco em segurança, organização e qualidade, construindo soluções alinhadas à rotina e às prioridades do cliente.</p></div>
+<ul class="benefit-list"><li>Fluxo de materiais mais organizado</li><li>Apoio à produtividade das equipes</li><li>Maior visibilidade das movimentações</li><li>Padronização conforme orientações do cliente</li></ul></div></section>
+<section class="cta" id="contato"><div class="wrap"><div class="cta-panel"><div class="kicker">LOG SIM — Operações em Movimento</div><h2>Vamos movimentar sua operação?</h2><p>Entre em contato para conversar sobre a necessidade da sua empresa e avaliar uma solução operacional adequada.</p><a class="btn" href="mailto:contato@logsim.com.br?subject=Solicita%C3%A7%C3%A3o%20de%20atendimento%20-%20LOG%20SIM">Falar com a LOG SIM</a></div></div></section>
+</main>
+<footer><div class="wrap footer-inner"><strong>LOG SIM</strong><span>Operações em Movimento</span><span>Transporte e soluções logísticas</span></div></footer>
+</body></html>
