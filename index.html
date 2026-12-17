@@ -1,0 +1,1746 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LOG SIM — Gestão de Frotas &amp; Operações em Movimento</title>
+  <style>
+    :root {
+      --forest: #123B35;
+      --blue: #123B66;
+      --green: #48A878;
+      --gold: #E5B84B;
+      --gray: #DCE4E2;
+      --bg: #F5F8F7;
+      --ink: #18312E;
+      --white: #FFFFFF;
+      --red: #C0392B;
+      --red-bg: #FDECEC;
+      --gold-bg: #FDF6E3;
+      --green-bg: #E4F2E9;
+      --shadow: 0 4px 14px rgba(18, 59, 53, 0.08);
+      --radius: 10px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.45;
+      min-height: 100vh;
+    }
+
+    /* Login */
+    .login-screen {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: linear-gradient(135deg, var(--forest) 0%, #0d2b27 55%, var(--blue) 100%);
+      padding: 20px;
+    }
+    .login-card {
+      background: var(--white);
+      width: 100%;
+      max-width: 410px;
+      border-radius: 14px;
+      padding: 36px 32px;
+      box-shadow: 0 20px 50px rgba(0,0,0,0.28);
+      border-top: 6px solid var(--gold);
+    }
+    .brand-logo {
+      text-align: center;
+      margin-bottom: 24px;
+    }
+    .brand-logo h1 {
+      font-size: 2rem;
+      font-weight: 800;
+      letter-spacing: 2px;
+      color: var(--forest);
+    }
+    .brand-logo h1 span { color: var(--green); }
+    .brand-logo p {
+      color: var(--blue);
+      font-size: 0.9rem;
+      font-weight: 600;
+      margin-top: 4px;
+      letter-spacing: 0.4px;
+    }
+    .form-group { margin-bottom: 16px; }
+    .form-group label {
+      display: block;
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--forest);
+      margin-bottom: 6px;
+      text-transform: uppercase;
+      letter-spacing: 0.3px;
+    }
+    .form-control {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1.5px solid var(--gray);
+      border-radius: 8px;
+      font-size: 0.95rem;
+      color: var(--ink);
+      background: var(--white);
+      transition: border-color 0.2s;
+    }
+    .form-control:focus {
+      outline: none;
+      border-color: var(--blue);
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      border: none;
+      border-radius: 8px;
+      padding: 10px 16px;
+      font-size: 0.9rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.1s, opacity 0.2s, background 0.2s;
+      text-decoration: none;
+    }
+    .btn:active { transform: scale(0.98); }
+    .btn:hover { opacity: 0.92; }
+    .btn-primary { background: var(--blue); color: var(--white); }
+    .btn-forest { background: var(--forest); color: var(--white); }
+    .btn-green { background: var(--green); color: var(--white); }
+    .btn-gold { background: var(--gold); color: var(--ink); }
+    .btn-danger { background: var(--red); color: var(--white); }
+    .btn-outline {
+      background: var(--white);
+      color: var(--forest);
+      border: 1.5px solid var(--gray);
+    }
+    .btn-sm { padding: 6px 10px; font-size: 0.8rem; }
+    .btn-block { width: 100%; padding: 12px; font-size: 1rem; }
+
+    .alert-error {
+      background: var(--red-bg);
+      color: var(--red);
+      border: 1px solid #f1b7b7;
+      padding: 10px 12px;
+      border-radius: 8px;
+      font-size: 0.88rem;
+      margin-bottom: 14px;
+      display: none;
+    }
+    .alert-success {
+      background: var(--green-bg);
+      color: var(--forest);
+      border: 1px solid #b5dec4;
+      padding: 10px 12px;
+      border-radius: 8px;
+      font-size: 0.88rem;
+      margin-bottom: 14px;
+    }
+    .login-hint {
+      margin-top: 16px;
+      font-size: 0.78rem;
+      color: #5b716d;
+      text-align: center;
+      border-top: 1px solid var(--gray);
+      padding-top: 12px;
+    }
+
+    /* App Shell */
+    .app-shell { display: none; min-height: 100vh; flex-direction: column; }
+    header.topbar {
+      background: var(--forest);
+      color: var(--white);
+      padding: 14px 24px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      border-bottom: 4px solid var(--gold);
+    }
+    .topbar-brand {
+      display: flex;
+      align-items: baseline;
+      gap: 10px;
+    }
+    .topbar-brand .logo {
+      font-size: 1.35rem;
+      font-weight: 800;
+      letter-spacing: 1.5px;
+    }
+    .topbar-brand .logo span { color: var(--green); }
+    .topbar-brand .subtitle {
+      font-size: 0.8rem;
+      color: var(--gold);
+      font-weight: 500;
+    }
+    .topbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-size: 0.85rem;
+    }
+    .sync-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(255,255,255,0.12);
+      padding: 5px 10px;
+      border-radius: 20px;
+      font-size: 0.78rem;
+      font-weight: 600;
+    }
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      display: inline-block;
+    }
+    .dot-green { background: var(--green); }
+    .dot-gold { background: var(--gold); }
+    .dot-red { background: #e74c3c; }
+
+    /* Tabs */
+    nav.tabs {
+      background: var(--white);
+      border-bottom: 1.5px solid var(--gray);
+      padding: 0 24px;
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+    }
+    .tab-btn {
+      background: transparent;
+      border: none;
+      padding: 14px 18px;
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: #4a635f;
+      cursor: pointer;
+      border-bottom: 3px solid transparent;
+      white-space: nowrap;
+      transition: color 0.2s, border-color 0.2s;
+    }
+    .tab-btn:hover { color: var(--forest); }
+    .tab-btn.active {
+      color: var(--blue);
+      border-bottom-color: var(--blue);
+    }
+
+    main.container {
+      width: 100%;
+      max-width: 1400px;
+      margin: 0 auto;
+      padding: 20px 24px 40px;
+      flex: 1;
+    }
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; }
+
+    /* Section Header */
+    .section-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+    .section-title {
+      font-size: 1.1rem;
+      font-weight: 800;
+      color: var(--forest);
+    }
+    .section-sub {
+      font-size: 0.82rem;
+      color: #556b67;
+    }
+
+    /* Fleet Cards (KM Individual) */
+    .fleet-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(245px, 1fr));
+      gap: 14px;
+      margin-bottom: 24px;
+    }
+    .fleet-card {
+      background: var(--white);
+      border: 1.5px solid var(--gray);
+      border-radius: var(--radius);
+      padding: 14px 16px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 10px;
+      border-left: 5px solid var(--green);
+    }
+    .fleet-card.status-amarelo { border-left-color: var(--gold); }
+    .fleet-card.status-vermelho { border-left-color: var(--red); }
+
+    .fleet-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 8px;
+    }
+    .fleet-plate {
+      font-size: 1.05rem;
+      font-weight: 800;
+      color: var(--blue);
+      letter-spacing: 0.5px;
+    }
+    .fleet-model {
+      font-size: 0.78rem;
+      color: #556b67;
+      margin-top: 2px;
+    }
+    .fleet-driver {
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--ink);
+    }
+    .fleet-km {
+      font-size: 1.35rem;
+      font-weight: 800;
+      color: var(--forest);
+    }
+    .fleet-km small { font-size: 0.75rem; font-weight: 600; color: #556b67; }
+    .fleet-meta {
+      font-size: 0.76rem;
+      color: #556b67;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-top: 1px solid var(--gray);
+      padding-top: 8px;
+    }
+
+    /* Badges */
+    .badge {
+      display: inline-block;
+      padding: 3px 8px;
+      border-radius: 999px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+    .badge-green { background: var(--green-bg); color: var(--forest); }
+    .badge-gold { background: var(--gold-bg); color: #8a6400; }
+    .badge-red { background: var(--red-bg); color: var(--red); }
+    .badge-blue { background: #e8eff6; color: var(--blue); }
+    .badge-gray { background: #eef2f1; color: #4a635f; }
+
+    /* Table */
+    .card {
+      background: var(--white);
+      border: 1.5px solid var(--gray);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 18px;
+      margin-bottom: 20px;
+    }
+    .table-wrap {
+      overflow-x: auto;
+      margin-top: 10px;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 1050px;
+      font-size: 0.84rem;
+    }
+    thead th {
+      background: var(--blue);
+      color: var(--white);
+      padding: 10px 8px;
+      text-align: left;
+      font-weight: 700;
+      font-size: 0.78rem;
+      white-space: nowrap;
+    }
+    tbody td {
+      padding: 10px 8px;
+      border-bottom: 1px solid var(--gray);
+      vertical-align: top;
+    }
+    tbody tr:nth-child(even) { background: #f9fbfa; }
+    tbody tr:hover { background: #f0f5f3; }
+
+    .stops-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+    }
+    .actions-cell {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    /* Driver Mode */
+    .driver-shell {
+      max-width: 680px;
+      margin: 0 auto;
+    }
+    .driver-big-btn {
+      width: 100%;
+      padding: 16px;
+      font-size: 1rem;
+      border-radius: 10px;
+      margin-bottom: 10px;
+    }
+    .stop-checkin-card {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      padding: 14px;
+      border: 1.5px solid var(--gray);
+      border-radius: 10px;
+      background: var(--white);
+      margin-bottom: 10px;
+    }
+    .stop-checkin-card.done {
+      background: var(--green-bg);
+      border-color: var(--green);
+    }
+
+    /* Sheets & Code */
+    .code-box {
+      background: #0f2522;
+      color: #e6f4f1;
+      padding: 14px;
+      border-radius: 8px;
+      font-family: "Courier New", Courier, monospace;
+      font-size: 0.78rem;
+      overflow-x: auto;
+      max-height: 360px;
+      white-space: pre;
+      line-height: 1.45;
+      border: 1px solid var(--forest);
+    }
+    .sync-log {
+      background: #f9fbfa;
+      border: 1px solid var(--gray);
+      border-radius: 8px;
+      padding: 10px 12px;
+      max-height: 180px;
+      overflow-y: auto;
+      font-size: 0.8rem;
+      font-family: monospace;
+    }
+    .log-entry { padding: 3px 0; border-bottom: 1px dashed var(--gray); }
+
+    /* Grid Helpers */
+    .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+    @media (max-width: 720px) {
+      .grid-2, .grid-3 { grid-template-columns: 1fr; }
+      header.topbar { padding: 12px 16px; }
+      main.container { padding: 16px; }
+      nav.tabs { padding: 0 12px; }
+    }
+
+    /* Checkbox Group */
+    .checkbox-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 8px;
+      margin-top: 6px;
+    }
+    .checkbox-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 10px;
+      border: 1.5px solid var(--gray);
+      border-radius: 8px;
+      background: #f9fbfa;
+      cursor: pointer;
+      font-size: 0.85rem;
+    }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(18, 59, 53, 0.55);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 1000;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      background: var(--white);
+      width: 100%;
+      max-width: 680px;
+      max-height: 92vh;
+      overflow-y: auto;
+      border-radius: 12px;
+      box-shadow: 0 24px 60px rgba(0,0,0,0.3);
+      border-top: 5px solid var(--blue);
+    }
+    .modal-header {
+      padding: 16px 20px;
+      border-bottom: 1px solid var(--gray);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .modal-header h3 { color: var(--forest); font-size: 1.08rem; }
+    .modal-body { padding: 18px 20px; }
+    .modal-footer {
+      padding: 14px 20px;
+      border-top: 1px solid var(--gray);
+      display: flex;
+      justify-content: flex-end;
+      gap: 10px;
+    }
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      background: var(--forest);
+      color: var(--white);
+      padding: 12px 18px;
+      border-radius: 8px;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.2);
+      border-left: 5px solid var(--gold);
+      font-size: 0.88rem;
+      font-weight: 600;
+      z-index: 2000;
+      display: none;
+    }
+    .step-list {
+      padding-left: 20px;
+      font-size: 0.88rem;
+      margin-bottom: 14px;
+    }
+    .step-list li { margin-bottom: 6px; }
+    .footer-bar {
+      text-align: center;
+      padding: 14px;
+      font-size: 0.78rem;
+      color: #5b716d;
+      border-top: 1px solid var(--gray);
+      background: var(--white);
+    }
+  </style>
+</head>
+<body>
+
+  <!-- TELA DE LOGIN -->
+  <section id="loginScreen" class="login-screen">
+    <div class="login-card">
+      <div class="brand-logo">
+        <h1>LOG <span>SIM</span></h1>
+        <p>Operações em movimento</p>
+      </div>
+      <div id="loginError" class="alert-error">Usuário ou senha inválidos. Verifique suas credenciais.</div>
+      <form id="loginForm">
+        <div class="form-group">
+          <label for="loginUser">Usuário</label>
+          <input type="text" id="loginUser" class="form-control" placeholder="RONALDO ALVES" required />
+        </div>
+        <div class="form-group">
+          <label for="loginPass">Senha</label>
+          <input type="password" id="loginPass" class="form-control" placeholder="••••" required />
+        </div>
+        <button type="submit" class="btn btn-forest btn-block">Entrar no Sistema</button>
+      </form>
+      <div class="login-hint">
+        Acesso restrito &bull; Gestão de Frotas &amp; Ordens de Carregamento
+      </div>
+    </div>
+  </section>
+
+  <!-- APLICAÇÃO PRINCIPAL -->
+  <div id="appShell" class="app-shell">
+    <header class="topbar">
+      <div class="topbar-brand">
+        <div class="logo">LOG <span>SIM</span></div>
+        <div class="subtitle">Operações em movimento</div>
+      </div>
+      <div class="topbar-actions">
+        <span class="sync-pill" id="syncStatusPill">
+          <span class="dot dot-gold" id="syncDot"></span>
+          <span id="syncStatusText">Sheets não conectado</span>
+        </span>
+        <span id="loggedUserLabel"><strong>RONALDO ALVES</strong></span>
+        <button class="btn btn-gold btn-sm" onclick="logout()">Sair</button>
+      </div>
+    </header>
+
+    <nav class="tabs">
+      <button class="tab-btn active" data-tab="tab1">1. Ordens de Carregamento &amp; KM Individual</button>
+      <button class="tab-btn" data-tab="tab2">2. Modo Motorista (Check-in)</button>
+      <button class="tab-btn" data-tab="tab3">3. Integração Google Sheets &amp; Exportação</button>
+    </nav>
+
+    <main class="container">
+
+      <!-- ABA 1: ORDENS DE CARREGAMENTO & KM INDIVIDUAL -->
+      <section id="tab1" class="tab-panel active">
+        <div class="section-header">
+          <div>
+            <h2 class="section-title">KM Individual de Cada Frota</h2>
+            <p class="section-sub">Hodômetro individual por placa com alerta automático de revisão preventiva (Verde = OK | Amarelo &le; 1.000 km | Vermelho = Vencida)</p>
+          </div>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <button class="btn btn-outline btn-sm" onclick="openVehicleModal()">+ Editar / Cadastrar Veículo</button>
+            <button class="btn btn-primary" onclick="openOrderModal()">+ Nova Ordem de Carregamento</button>
+          </div>
+        </div>
+
+        <div id="fleetGrid" class="fleet-grid"></div>
+
+        <div class="card">
+          <div class="section-header">
+            <div>
+              <h2 class="section-title">Ordens de Carregamento (Ativas e Concluídas)</h2>
+              <p class="section-sub">Toda alteração, criação ou encerramento atualiza automaticamente o KM individual e sincroniza com o Google Sheets (se Auto-Sync ativo).</p>
+            </div>
+            <div style="display:flex; gap:8px; align-items:center;">
+              <input type="text" id="searchOrder" class="form-control" style="max-width:240px; padding:7px 10px; font-size:0.84rem;" placeholder="Buscar OC, cliente, placa..." oninput="renderOrders()" />
+            </div>
+          </div>
+
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Ordem (OC)</th>
+                  <th>Data</th>
+                  <th>Empresa Cliente</th>
+                  <th>Cidade Destino</th>
+                  <th>Placa / Motorista</th>
+                  <th>KM (Ini &rarr; Fim / Rod.)</th>
+                  <th>Jornada (Início - Fim)</th>
+                  <th>Paradas Obrigatórias</th>
+                  <th>Check-in</th>
+                  <th>Status</th>
+                  <th>Ações</th>
+                </tr>
+              </thead>
+              <tbody id="ordersTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ABA 2: MODO MOTORISTA -->
+      <section id="tab2" class="tab-panel">
+        <div class="driver-shell">
+          <div class="card">
+            <h2 class="section-title" style="margin-bottom:6px;">Modo Motorista — Check-in em Rota</h2>
+            <p class="section-sub" style="margin-bottom:14px;">Interface rápida para celular. Selecione a Ordem de Carregamento e registre o início da jornada, paradas obrigatórias e encerramento.</p>
+
+            <div class="form-group">
+              <label for="driverOrderSelect">Ordem de Carregamento Ativa</label>
+              <select id="driverOrderSelect" class="form-control" onchange="renderDriverMode()"></select>
+            </div>
+
+            <div id="driverContent"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ABA 3: INTEGRAÇÃO GOOGLE SHEETS & EXPORTAÇÃO -->
+      <section id="tab3" class="tab-panel">
+        <div class="grid-2" style="align-items:start;">
+          <div class="card">
+            <h2 class="section-title" style="margin-bottom:6px;">Conexão com Google Sheets</h2>
+            <p class="section-sub" style="margin-bottom:12px;">
+              Planilha configurada: <strong>LOGSIM_Base_Completa_Operacao_e_Frota</strong> (GID <code>1374819555</code>)
+            </p>
+            <div style="margin-bottom:14px;">
+              <a class="btn btn-outline btn-sm" target="_blank" rel="noopener"
+                 href="https://docs.google.com/spreadsheets/d/1ZuBtpTsKqWOnaMboHAE_cfkXhPxE-_JF6Y9Y2DWA5j4/edit?gid=1374819555#gid=1374819555">
+                Abrir Planilha no Google Sheets &nearr;
+              </a>
+            </div>
+
+            <div class="form-group">
+              <label for="appsScriptUrl">URL do Web App do Google Apps Script (termina em /exec)</label>
+              <input type="url" id="appsScriptUrl" class="form-control" placeholder="https://script.google.com/macros/s/.../exec" />
+            </div>
+
+            <div class="checkbox-item" style="margin-bottom:14px;">
+              <input type="checkbox" id="autoSyncToggle" />
+              <label for="autoSyncToggle" style="margin:0; text-transform:none; font-weight:600; cursor:pointer;">
+                Auto-Sync Automático (enviar automaticamente ao cadastrar, editar ou encerrar)
+              </label>
+            </div>
+
+            <div style="display:flex; flex-wrap:wrap; gap:8px; margin-bottom:16px;">
+              <button class="btn btn-forest btn-sm" onclick="saveSheetsConfig()">Salvar Configuração</button>
+              <button class="btn btn-primary btn-sm" onclick="testSheetsConnection()">Testar Conexão</button>
+              <button class="btn btn-green btn-sm" onclick="syncAllToSheets()">Sincronizar com Google Sheets</button>
+              <button class="btn btn-outline btn-sm" onclick="pullFromSheets()">Ler Dados da Planilha</button>
+            </div>
+
+            <hr style="border:none; border-top:1px solid var(--gray); margin:16px 0;" />
+
+            <h3 class="section-title" style="font-size:0.98rem; margin-bottom:8px;">Exportação Local &amp; Manutenção</h3>
+            <div style="display:flex; flex-wrap:wrap; gap:8px; margin-bottom:14px;">
+              <button class="btn btn-gold btn-sm" onclick="exportToCSV()">Exportar Dados em CSV (Excel / Sheets)</button>
+              <button class="btn btn-outline btn-sm" onclick="resetDemoData()">Restaurar Dados de Demonstração</button>
+            </div>
+
+            <h3 class="section-title" style="font-size:0.92rem; margin-bottom:6px;">Log de Sincronização</h3>
+            <div id="syncLog" class="sync-log"></div>
+          </div>
+
+          <div class="card">
+            <h2 class="section-title" style="margin-bottom:6px;">Como Ativar em 3 Passos</h2>
+            <ol class="step-list">
+              <li>Abra a planilha pelo botão ao lado e clique em <strong>Extensões &rarr; Apps Script</strong>.</li>
+              <li>Apague o conteúdo padrão, cole o código abaixo, salve e clique em <strong>Implantar &rarr; Nova implantação &rarr; App da Web</strong> (<em>Executar como: Eu</em> | <em>Quem tem acesso: Qualquer pessoa</em>).</li>
+              <li>Autorize sua conta Google, copie a URL gerada (terminada em <code>/exec</code>), cole no campo ao lado e clique em <strong>Salvar Configuração</strong>.</li>
+            </ol>
+
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+              <strong style="font-size:0.84rem; color:var(--forest);">Código Google Apps Script (UPSERT + doGet + doPost)</strong>
+              <button class="btn btn-primary btn-sm" onclick="copyAppsScript()">Copiar Código</button>
+            </div>
+            <div id="appsScriptCodeBox" class="code-box"></div>
+          </div>
+        </div>
+      </section>
+
+    </main>
+
+    <footer class="footer-bar">
+      LOG SIM &mdash; Gestão de Frotas &amp; Operações em Movimento &bull; Persistência local via <code>localStorage</code> + Integração Google Sheets
+    </footer>
+  </div>
+
+  <!-- MODAL: NOVA / EDITAR ORDEM -->
+  <div id="orderModal" class="modal-backdrop">
+    <div class="modal">
+      <div class="modal-header">
+        <h3 id="orderModalTitle">Nova Ordem de Carregamento</h3>
+        <button class="btn btn-outline btn-sm" onclick="closeOrderModal()">&times;</button>
+      </div>
+      <form id="orderForm">
+        <div class="modal-body">
+          <input type="hidden" id="editOrderId" />
+          <div class="grid-2">
+            <div class="form-group">
+              <label for="ocNumber">Ordem de Carregamento *</label>
+              <input type="text" id="ocNumber" class="form-control" required placeholder="OC-2026-094" />
+            </div>
+            <div class="form-group">
+              <label for="ocDate">Data *</label>
+              <input type="date" id="ocDate" class="form-control" required />
+            </div>
+          </div>
+          <div class="grid-2">
+            <div class="form-group">
+              <label for="ocClient">Empresa Cliente *</label>
+              <input type="text" id="ocClient" class="form-control" required placeholder="Suzano Papel e Celulose" />
+            </div>
+            <div class="form-group">
+              <label for="ocCity">Cidade de Destino *</label>
+              <input type="text" id="ocCity" class="form-control" required placeholder="Três Lagoas - MS" />
+            </div>
+          </div>
+          <div class="grid-2">
+            <div class="form-group">
+              <label for="ocPlate">Placa do Veículo *</label>
+              <select id="ocPlate" class="form-control" required onchange="onSelectOrderPlate()"></select>
+            </div>
+            <div class="form-group">
+              <label for="ocDriver">Nome do Motorista *</label>
+              <input type="text" id="ocDriver" class="form-control" required />
+            </div>
+          </div>
+          <div class="grid-3">
+            <div class="form-group">
+              <label for="ocKmStart">KM Inicial</label>
+              <input type="number" id="ocKmStart" class="form-control" required min="0" />
+            </div>
+            <div class="form-group">
+              <label for="ocKmEnd">KM Final</label>
+              <input type="number" id="ocKmEnd" class="form-control" min="0" />
+            </div>
+            <div class="form-group">
+              <label for="ocStatus">Status</label>
+              <select id="ocStatus" class="form-control">
+                <option value="Programada">Programada</option>
+                <option value="Em Trânsito" selected>Em Trânsito</option>
+                <option value="Alerta Manutenção">Alerta Manutenção</option>
+                <option value="Concluída">Concluída</option>
+              </select>
+            </div>
+          </div>
+          <div class="grid-3">
+            <div class="form-group">
+              <label for="ocStart">Início Jornada *</label>
+              <input type="time" id="ocStart" class="form-control" required oninput="updateDurationPreview()" />
+            </div>
+            <div class="form-group">
+              <label for="ocEnd">Fim Jornada *</label>
+              <input type="time" id="ocEnd" class="form-control" required oninput="updateDurationPreview()" />
+            </div>
+            <div class="form-group">
+              <label>Duração Calculada</label>
+              <input type="text" id="ocDurationPreview" class="form-control" readonly style="background:#f0f5f3; font-weight:700;" />
+            </div>
+          </div>
+          <div class="form-group">
+            <label>Paradas Obrigatórias no Trajeto</label>
+            <div class="checkbox-grid" id="ocStopsCheckboxes">
+              <label class="checkbox-item"><input type="checkbox" value="Bater pneu" checked /> Bater pneu</label>
+              <label class="checkbox-item"><input type="checkbox" value="Conferir amarração da carga" checked /> Conferir amarração da carga</label>
+              <label class="checkbox-item"><input type="checkbox" value="Conferir lona e iluminação" /> Conferir lona e iluminação</label>
+              <label class="checkbox-item"><input type="checkbox" value="Parada obrigatória de descanso" /> Parada obrigatória de descanso</label>
+            </div>
+          </div>
+          <div class="form-group">
+            <label for="ocNotes">Observações</label>
+            <input type="text" id="ocNotes" class="form-control" placeholder="Observações operacionais..." />
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-outline" onclick="closeOrderModal()">Cancelar</button>
+          <button type="submit" class="btn btn-primary">Salvar Ordem</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: EDITAR KM / VEÍCULO -->
+  <div id="vehicleModal" class="modal-backdrop">
+    <div class="modal" style="max-width:520px;">
+      <div class="modal-header">
+        <h3 id="vehicleModalTitle">Editar KM / Veículo da Frota</h3>
+        <button class="btn btn-outline btn-sm" onclick="closeVehicleModal()">&times;</button>
+      </div>
+      <form id="vehicleForm">
+        <div class="modal-body">
+          <div class="grid-2">
+            <div class="form-group">
+              <label for="vehPlate">Placa *</label>
+              <input type="text" id="vehPlate" class="form-control" required placeholder="ABC-1D23" />
+            </div>
+            <div class="form-group">
+              <label for="vehDriver">Motorista Titular *</label>
+              <input type="text" id="vehDriver" class="form-control" required />
+            </div>
+          </div>
+          <div class="form-group">
+            <label for="vehModel">Modelo / Conjunto *</label>
+            <input type="text" id="vehModel" class="form-control" required placeholder="Volvo FH 540 6x4 + Bitrem" />
+          </div>
+          <div class="grid-2">
+            <div class="form-group">
+              <label for="vehKm">KM Individual Atual *</label>
+              <input type="number" id="vehKm" class="form-control" required min="0" />
+            </div>
+            <div class="form-group">
+              <label for="vehNextRev">KM Próxima Revisão *</label>
+              <input type="number" id="vehNextRev" class="form-control" required min="0" />
+            </div>
+          </div>
+          <div class="form-group">
+            <label for="vehNotes">Observações Técnicas</label>
+            <input type="text" id="vehNotes" class="form-control" />
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-outline" onclick="closeVehicleModal()">Cancelar</button>
+          <button type="submit" class="btn btn-forest">Salvar Veículo</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: ENCERRAR VIAGEM & ATUALIZAR KM -->
+  <div id="finishModal" class="modal-backdrop">
+    <div class="modal" style="max-width:440px;">
+      <div class="modal-header">
+        <h3>Encerrar Viagem &amp; Atualizar KM</h3>
+        <button class="btn btn-outline btn-sm" onclick="closeFinishModal()">&times;</button>
+      </div>
+      <form id="finishForm">
+        <div class="modal-body">
+          <input type="hidden" id="finishOrderId" />
+          <p id="finishOrderInfo" style="font-size:0.88rem; margin-bottom:12px; color:var(--ink);"></p>
+          <div class="form-group">
+            <label for="finishKmEnd">KM Final da Viagem *</label>
+            <input type="number" id="finishKmEnd" class="form-control" required min="0" />
+          </div>
+          <div class="form-group">
+            <label for="finishTimeEnd">Horário de Fim da Jornada</label>
+            <input type="time" id="finishTimeEnd" class="form-control" required />
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-outline" onclick="closeFinishModal()">Cancelar</button>
+          <button type="submit" class="btn btn-green">Confirmar &amp; Atualizar KM</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div id="toast" class="toast"></div>
+
+  <script>
+    const SPREADSHEET_ID = "1ZuBtpTsKqWOnaMboHAE_cfkXhPxE-_JF6Y9Y2DWA5j4";
+    const TARGET_GID = 1374819555;
+    const STORAGE_KEY = "logsim_state_v2";
+    const AUTH_KEY = "logsim_auth_v2";
+
+    const DEFAULT_FLEET = [
+      { plate: "ABC-1D23", model: "Volvo FH 540 6x4 + Bitrem", driver: "Carlos Eduardo Silva", km: 50050, nextRev: 50000, notes: "Atingiu 50.000 km; agendar troca de óleo e revisão." },
+      { plate: "DEF-4E56", model: "Scania R 450 + Carreta Graneleira", driver: "Marcos Vinícius Souza", km: 82340, nextRev: 85000, notes: "Operando dentro da normalidade." },
+      { plate: "GHI-7F89", model: "Mercedes-Benz Actros 2651", driver: "José Roberto Santos", km: 114500, nextRev: 115000, notes: "Faltam 500 km para revisão preventiva." },
+      { plate: "JKL-0G12", model: "DAF XF 530 FTT", driver: "Antônio Ferreira Lima", km: 31680, nextRev: 40000, notes: "Pneus calibrados e rodízio ok." },
+      { plate: "MNO-3H45", model: "Volvo VM 270 6x2 Baú", driver: "Paulo Henrique Costa", km: 68110, nextRev: 70000, notes: "Em rota para Nova Andradina." }
+    ];
+
+    const DEFAULT_ORDERS = [
+      {
+        id: "OC-2026-089", date: "2026-12-16", client: "Suzano Papel e Celulose", city: "Três Lagoas - MS",
+        plate: "ABC-1D23", driver: "Carlos Eduardo Silva", kmStart: 49700, kmEnd: 50050,
+        startTime: "06:00", endTime: "14:30",
+        stops: ["Bater pneu", "Conferir amarração da carga"],
+        checkins: [
+          { stop: "Bater pneu", time: "09:15", km: 49880 },
+          { stop: "Conferir amarração da carga", time: "11:40", km: 49960 }
+        ],
+        status: "Concluída", notes: "Atingiu 50.000 km; agendar troca de óleo e revisão."
+      },
+      {
+        id: "OC-2026-090", date: "2026-12-16", client: "Eldorado Brasil", city: "Campo Grande - MS",
+        plate: "DEF-4E56", driver: "Marcos Vinícius Souza", kmStart: 82100, kmEnd: 82340,
+        startTime: "07:15", endTime: "16:00",
+        stops: ["Bater pneu", "Conferir lona e iluminação", "Parada obrigatória de descanso"],
+        checkins: [
+          { stop: "Bater pneu", time: "10:05", km: 82210 }
+        ],
+        status: "Em Trânsito", notes: "Operando dentro da normalidade."
+      },
+      {
+        id: "OC-2026-091", date: "2026-12-16", client: "Bracell Logística", city: "Água Clara - MS",
+        plate: "GHI-7F89", driver: "José Roberto Santos", kmStart: 114500, kmEnd: 114500,
+        startTime: "08:00", endTime: "17:00",
+        stops: ["Conferir amarração da carga", "Bater pneu"],
+        checkins: [],
+        status: "Alerta Manutenção", notes: "Faltam 500 km para revisão preventiva."
+      },
+      {
+        id: "OC-2026-092", date: "2026-12-16", client: "Cargill Agrícola", city: "Dourados - MS",
+        plate: "JKL-0G12", driver: "Antônio Ferreira Lima", kmStart: 31200, kmEnd: 31680,
+        startTime: "05:30", endTime: "15:15",
+        stops: ["Bater pneu", "Conferir amarração da carga", "Parada obrigatória de descanso"],
+        checkins: [
+          { stop: "Bater pneu", time: "08:20", km: 31340 },
+          { stop: "Conferir amarração da carga", time: "10:00", km: 31420 },
+          { stop: "Parada obrigatória de descanso", time: "10:30", km: 31450 }
+        ],
+        status: "Concluída", notes: "Intervalo de descanso cumprido e pneus calibrados."
+      },
+      {
+        id: "OC-2026-093", date: "2026-12-16", client: "JBS Transportes", city: "Nova Andradina - MS",
+        plate: "MNO-3H45", driver: "Paulo Henrique Costa", kmStart: 67890, kmEnd: 68110,
+        startTime: "06:45", endTime: "14:50",
+        stops: ["Bater pneu", "Conferir lona e iluminação"],
+        checkins: [
+          { stop: "Bater pneu", time: "09:40", km: 67940 },
+          { stop: "Conferir lona e iluminação", time: "11:10", km: 67980 }
+        ],
+        status: "Em Trânsito", notes: "Em rota para Nova Andradina."
+      }
+    ];
+
+    let state = loadState();
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) return JSON.parse(raw);
+      } catch (e) {}
+      return {
+        fleet: JSON.parse(JSON.stringify(DEFAULT_FLEET)),
+        orders: JSON.parse(JSON.stringify(DEFAULT_ORDERS)),
+        sheetsUrl: "",
+        autoSync: true,
+        logs: ["Sistema inicializado com dados de demonstração."]
+      };
+    }
+
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      updateSyncBadge();
+    }
+
+    function addLog(msg) {
+      const ts = new Date().toLocaleTimeString("pt-BR");
+      state.logs.unshift(`[${ts}] ${msg}`);
+      if (state.logs.length > 40) state.logs.pop();
+      saveState();
+      renderLogs();
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.style.display = "block";
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => { el.style.display = "none"; }, 3200);
+    }
+
+    function formatKM(n) {
+      return Number(n || 0).toLocaleString("pt-BR");
+    }
+
+    function calcDuration(start, end) {
+      if (!start || !end) return "00:00";
+      const [h1, m1] = start.split(":").map(Number);
+      const [h2, m2] = end.split(":").map(Number);
+      let diff = (h2 * 60 + m2) - (h1 * 60 + m1);
+      if (diff < 0) diff += 1440; // virada de turno noturno
+      const hh = String(Math.floor(diff / 60)).padStart(2, "0");
+      const mm = String(diff % 60).padStart(2, "0");
+      return `${hh}:${mm}`;
+    }
+
+    function getMaintStatus(vehicle) {
+      const remaining = Number(vehicle.nextRev) - Number(vehicle.km);
+      if (remaining <= 0) return { label: "VERMELHO - Vencida", cls: "badge-red", card: "status-vermelho", remaining };
+      if (remaining <= 1000) return { label: "AMARELO - Atenção", cls: "badge-gold", card: "status-amarelo", remaining };
+      return { label: "VERDE - OK", cls: "badge-green", card: "", remaining };
+    }
+
+    function findVehicle(plate) {
+      return state.fleet.find(v => v.plate === plate);
+    }
+
+    function suggestNextOC() {
+      let maxNum = 93;
+      state.orders.forEach(o => {
+        const m = String(o.id).match(/(\d+)$/);
+        if (m) maxNum = Math.max(maxNum, parseInt(m[1], 10));
+      });
+      return `OC-2026-${String(maxNum + 1).padStart(3, "0")}`;
+    }
+
+    function populatePlateSelect(selectedPlate) {
+      const sel = document.getElementById("ocPlate");
+      sel.innerHTML = state.fleet.map(v =>
+        `<option value="${v.plate}" ${v.plate === selectedPlate ? "selected" : ""}>${v.plate} — ${v.model} (${formatKM(v.km)} km)</option>`
+      ).join("");
+    }
+
+    /* AUTH */
+    document.getElementById("loginForm").addEventListener("submit", function (e) {
+      e.preventDefault();
+      const user = document.getElementById("loginUser").value.trim().toUpperCase();
+      const pass = document.getElementById("loginPass").value.trim();
+      if (user === "RONALDO ALVES" && pass === "0520") {
+        document.getElementById("loginError").style.display = "none";
+        localStorage.setItem(AUTH_KEY, "1");
+        enterApp();
+      } else {
+        document.getElementById("loginError").style.display = "block";
+      }
+    });
+
+    function enterApp() {
+      document.getElementById("loginScreen").style.display = "none";
+      document.getElementById("appShell").style.display = "flex";
+      document.getElementById("appsScriptUrl").value = state.sheetsUrl || "";
+      document.getElementById("autoSyncToggle").checked = !!state.autoSync;
+      renderAll();
+    }
+
+    function logout() {
+      localStorage.removeItem(AUTH_KEY);
+      document.getElementById("appShell").style.display = "none";
+      document.getElementById("loginScreen").style.display = "flex";
+      document.getElementById("loginPass").value = "";
+    }
+
+    /* TABS */
+    document.querySelectorAll(".tab-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+        document.querySelectorAll(".tab-panel").forEach(p => p.classList.remove("active"));
+        btn.classList.add("active");
+        document.getElementById(btn.dataset.tab).classList.add("active");
+        if (btn.dataset.tab === "tab2") renderDriverSelect();
+      });
+    });
+
+    function renderAll() {
+      renderFleet();
+      renderOrders();
+      renderDriverSelect();
+      renderLogs();
+      renderAppsScriptBox();
+      updateSyncBadge();
+    }
+
+    /* RENDER FLEET */
+    function renderFleet() {
+      const grid = document.getElementById("fleetGrid");
+      grid.innerHTML = state.fleet.map(v => {
+        const st = getMaintStatus(v);
+        return `
+          <div class="fleet-card ${st.card}">
+            <div class="fleet-top">
+              <div>
+                <div class="fleet-plate">${v.plate}</div>
+                <div class="fleet-model">${v.model}</div>
+              </div>
+              <span class="badge ${st.cls}">${st.label.split(" - ")[1]}</span>
+            </div>
+            <div class="fleet-driver">Motorista: ${v.driver}</div>
+            <div class="fleet-km">${formatKM(v.km)} <small>km</small></div>
+            <div class="fleet-meta">
+              <span>Revisão: ${formatKM(v.nextRev)} km (${st.remaining >= 0 ? "+" : ""}${formatKM(st.remaining)})</span>
+              <button class="btn btn-outline btn-sm" onclick="openVehicleModal('${v.plate}')">Editar KM</button>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    /* RENDER ORDERS */
+    function renderOrders() {
+      const q = (document.getElementById("searchOrder").value || "").toLowerCase();
+      const tbody = document.getElementById("ordersTableBody");
+      const filtered = state.orders.filter(o =>
+        `${o.id} ${o.client} ${o.city} ${o.plate} ${o.driver} ${o.status}`.toLowerCase().includes(q)
+      );
+      tbody.innerHTML = filtered.map(o => {
+        const kmRod = Math.max(0, Number(o.kmEnd) - Number(o.kmStart));
+        const dur = calcDuration(o.startTime, o.endTime);
+        const totalStops = (o.stops || []).length;
+        const doneStops = (o.checkins || []).length;
+        let statusCls = "badge-blue";
+        if (o.status === "Concluída") statusCls = "badge-green";
+        else if (o.status === "Alerta Manutenção") statusCls = "badge-red";
+        else if (o.status === "Programada") statusCls = "badge-gray";
+
+        const stopsBadges = (o.stops || []).map(s => {
+          const isDone = (o.checkins || []).some(c => c.stop === s);
+          return `<span class="badge ${isDone ? "badge-green" : "badge-gray"}">${isDone ? "✓ " : ""}${s}</span>`;
+        }).join("");
+
+        return `
+          <tr>
+            <td><strong>${o.id}</strong></td>
+            <td>${o.date}</td>
+            <td>${o.client}</td>
+            <td>${o.city}</td>
+            <td><strong>${o.plate}</strong><br><small style="color:#556b67">${o.driver}</small></td>
+            <td>${formatKM(o.kmStart)} &rarr; ${formatKM(o.kmEnd)}<br><strong>${formatKM(kmRod)} km</strong></td>
+            <td>${o.startTime} - ${o.endTime}<br><small style="color:#556b67">${dur}h</small></td>
+            <td><div class="stops-list">${stopsBadges || "-"}</div></td>
+            <td><strong>${doneStops}/${totalStops}</strong></td>
+            <td><span class="badge ${statusCls}">${o.status}</span></td>
+            <td>
+              <div class="actions-cell">
+                ${o.status !== "Concluída" ? `<button class="btn btn-green btn-sm" onclick="openFinishModal('${o.id}')">Encerrar Viagem &amp; Atualizar KM</button>` : ""}
+                <button class="btn btn-outline btn-sm" onclick="openOrderModal('${o.id}')">Editar</button>
+                <button class="btn btn-danger btn-sm" onclick="deleteOrder('${o.id}')">Excluir</button>
+              </div>
+            </td>
+          </tr>
+        `;
+      }).join("") || `<tr><td colspan="11" style="text-align:center; padding:20px; color:#556b67;">Nenhuma ordem encontrada.</td></tr>`;
+    }
+
+    /* ORDER MODAL */
+    function openOrderModal(orderId) {
+      document.getElementById("orderForm").reset();
+      document.getElementById("editOrderId").value = orderId || "";
+      if (orderId) {
+        const o = state.orders.find(x => x.id === orderId);
+        if (!o) return;
+        document.getElementById("orderModalTitle").textContent = `Editar Ordem ${o.id}`;
+        populatePlateSelect(o.plate);
+        document.getElementById("ocNumber").value = o.id;
+        document.getElementById("ocNumber").readOnly = true;
+        document.getElementById("ocDate").value = o.date;
+        document.getElementById("ocClient").value = o.client;
+        document.getElementById("ocCity").value = o.city;
+        document.getElementById("ocDriver").value = o.driver;
+        document.getElementById("ocKmStart").value = o.kmStart;
+        document.getElementById("ocKmEnd").value = o.kmEnd;
+        document.getElementById("ocStatus").value = o.status;
+        document.getElementById("ocStart").value = o.startTime;
+        document.getElementById("ocEnd").value = o.endTime;
+        document.getElementById("ocNotes").value = o.notes || "";
+        document.querySelectorAll("#ocStopsCheckboxes input").forEach(cb => {
+          cb.checked = (o.stops || []).includes(cb.value);
+        });
+      } else {
+        document.getElementById("orderModalTitle").textContent = "Nova Ordem de Carregamento";
+        populatePlateSelect();
+        document.getElementById("ocNumber").value = suggestNextOC();
+        document.getElementById("ocNumber").readOnly = false;
+        document.getElementById("ocDate").value = new Date().toISOString().slice(0, 10);
+        document.getElementById("ocStart").value = "07:00";
+        document.getElementById("ocEnd").value = "16:00";
+        onSelectOrderPlate();
+      }
+      updateDurationPreview();
+      document.getElementById("orderModal").classList.add("open");
+    }
+
+    function closeOrderModal() {
+      document.getElementById("orderModal").classList.remove("open");
+    }
+
+    function onSelectOrderPlate() {
+      const plate = document.getElementById("ocPlate").value;
+      const v = findVehicle(plate);
+      if (v) {
+        document.getElementById("ocDriver").value = v.driver;
+        document.getElementById("ocKmStart").value = v.km;
+        if (!document.getElementById("editOrderId").value) {
+          document.getElementById("ocKmEnd").value = v.km;
+        }
+      }
+    }
+
+    function updateDurationPreview() {
+      const s = document.getElementById("ocStart").value;
+      const e = document.getElementById("ocEnd").value;
+      document.getElementById("ocDurationPreview").value = calcDuration(s, e) + " h";
+    }
+
+    document.getElementById("orderForm").addEventListener("submit", function (e) {
+      e.preventDefault();
+      const editId = document.getElementById("editOrderId").value;
+      const id = document.getElementById("ocNumber").value.trim();
+      const stops = Array.from(document.querySelectorAll("#ocStopsCheckboxes input:checked")).map(cb => cb.value);
+      const kmStart = Number(document.getElementById("ocKmStart").value || 0);
+      const kmEnd = Number(document.getElementById("ocKmEnd").value || kmStart);
+      if (kmEnd < kmStart) {
+        alert("O KM Final não pode ser menor que o KM Inicial.");
+        return;
+      }
+
+      const payloadOrder = {
+        id,
+        date: document.getElementById("ocDate").value,
+        client: document.getElementById("ocClient").value.trim(),
+        city: document.getElementById("ocCity").value.trim(),
+        plate: document.getElementById("ocPlate").value,
+        driver: document.getElementById("ocDriver").value.trim(),
+        kmStart,
+        kmEnd,
+        startTime: document.getElementById("ocStart").value,
+        endTime: document.getElementById("ocEnd").value,
+        stops,
+        checkins: [],
+        status: document.getElementById("ocStatus").value,
+        notes: document.getElementById("ocNotes").value.trim()
+      };
+
+      if (editId) {
+        const idx = state.orders.findIndex(o => o.id === editId);
+        if (idx >= 0) {
+          payloadOrder.checkins = state.orders[idx].checkins || [];
+          state.orders[idx] = payloadOrder;
+        }
+        addLog(`Ordem ${id} atualizada.`);
+      } else {
+        if (state.orders.some(o => o.id === id)) {
+          alert("Já existe uma Ordem de Carregamento com este código.");
+          return;
+        }
+        state.orders.unshift(payloadOrder);
+        addLog(`Nova ordem ${id} criada.`);
+      }
+
+      saveState();
+      renderAll();
+      closeOrderModal();
+      showToast(`Ordem ${id} salva com sucesso!`);
+      maybeAutoSyncOrder(payloadOrder);
+    });
+
+    function deleteOrder(id) {
+      if (!confirm(`Deseja realmente excluir a ordem ${id}?`)) return;
+      state.orders = state.orders.filter(o => o.id !== id);
+      saveState();
+      renderAll();
+      addLog(`Ordem ${id} removida localmente.`);
+      showToast(`Ordem ${id} excluída.`);
+    }
+
+    /* VEHICLE MODAL */
+    function openVehicleModal(plate) {
+      document.getElementById("vehicleForm").reset();
+      const v = plate ? findVehicle(plate) : null;
+      document.getElementById("vehicleModalTitle").textContent = v ? `Editar KM — ${v.plate}` : "Cadastrar Novo Veículo";
+      document.getElementById("vehPlate").value = v ? v.plate : "";
+      document.getElementById("vehPlate").readOnly = !!v;
+      document.getElementById("vehDriver").value = v ? v.driver : "";
+      document.getElementById("vehModel").value = v ? v.model : "";
+      document.getElementById("vehKm").value = v ? v.km : 0;
+      document.getElementById("vehNextRev").value = v ? v.nextRev : 50000;
+      document.getElementById("vehNotes").value = v ? (v.notes || "") : "";
+      document.getElementById("vehicleModal").classList.add("open");
+    }
+
+    function closeVehicleModal() {
+      document.getElementById("vehicleModal").classList.remove("open");
+    }
+
+    document.getElementById("vehicleForm").addEventListener("submit", function (e) {
+      e.preventDefault();
+      const plate = document.getElementById("vehPlate").value.trim().toUpperCase();
+      const data = {
+        plate,
+        driver: document.getElementById("vehDriver").value.trim(),
+        model: document.getElementById("vehModel").value.trim(),
+        km: Number(document.getElementById("vehKm").value || 0),
+        nextRev: Number(document.getElementById("vehNextRev").value || 0),
+        notes: document.getElementById("vehNotes").value.trim()
+      };
+      const idx = state.fleet.findIndex(v => v.plate === plate);
+      if (idx >= 0) state.fleet[idx] = data;
+      else state.fleet.push(data);
+      saveState();
+      renderAll();
+      closeVehicleModal();
+      addLog(`Veículo ${plate} atualizado (${formatKM(data.km)} km).`);
+      showToast(`Veículo ${plate} salvo!`);
+      if (state.autoSync && state.sheetsUrl) {
+        const order = state.orders.find(o => o.plate === plate);
+        if (order) sendPayloadToSheets(buildSheetPayload(order, "UPDATE_FROTA"));
+      }
+    });
+
+    /* FINISH ORDER MODAL */
+    function openFinishModal(id) {
+      const o = state.orders.find(x => x.id === id);
+      if (!o) return;
+      document.getElementById("finishOrderId").value = id;
+      document.getElementById("finishOrderInfo").innerHTML =
+        `<strong>${o.id}</strong> &bull; Placa <strong>${o.plate}</strong> &bull; KM Inicial: <strong>${formatKM(o.kmStart)} km</strong>`;
+      document.getElementById("finishKmEnd").value = Math.max(o.kmEnd, o.kmStart + 100);
+      document.getElementById("finishTimeEnd").value = new Date().toTimeString().slice(0, 5);
+      document.getElementById("finishModal").classList.add("open");
+    }
+
+    function closeFinishModal() {
+      document.getElementById("finishModal").classList.remove("open");
+    }
+
+    document.getElementById("finishForm").addEventListener("submit", function (e) {
+      e.preventDefault();
+      const id = document.getElementById("finishOrderId").value;
+      const kmEnd = Number(document.getElementById("finishKmEnd").value || 0);
+      const endTime = document.getElementById("finishTimeEnd").value;
+      completeOrder(id, kmEnd, endTime);
+      closeFinishModal();
+    });
+
+    function completeOrder(id, kmEnd, endTime) {
+      const o = state.orders.find(x => x.id === id);
+      if (!o) return;
+      if (kmEnd < o.kmStart) {
+        alert("O KM Final não pode ser menor que o KM Inicial.");
+        return;
+      }
+      o.kmEnd = kmEnd;
+      if (endTime) o.endTime = endTime;
+      o.status = "Concluída";
+      const v = findVehicle(o.plate);
+      if (v) {
+        v.km = Math.max(v.km, kmEnd);
+      }
+      saveState();
+      renderAll();
+      addLog(`Viagem ${o.id} encerrada. Placa ${o.plate} atualizada para ${formatKM(kmEnd)} km.`);
+      showToast(`Viagem ${o.id} encerrada & KM atualizado!`);
+      maybeAutoSyncOrder(o);
+    }
+
+    /* DRIVER MODE */
+    function renderDriverSelect() {
+      const sel = document.getElementById("driverOrderSelect");
+      const current = sel.value;
+      sel.innerHTML = state.orders.map(o =>
+        `<option value="${o.id}">${o.id} — ${o.plate} (${o.client} | ${o.status})</option>`
+      ).join("");
+      if (current && state.orders.some(o => o.id === current)) sel.value = current;
+      renderDriverMode();
+    }
+
+    function renderDriverMode() {
+      const id = document.getElementById("driverOrderSelect").value;
+      const container = document.getElementById("driverContent");
+      const o = state.orders.find(x => x.id === id);
+      if (!o) {
+        container.innerHTML = `<p style="color:#556b67;">Nenhuma ordem disponível.</p>`;
+        return;
+      }
+      const v = findVehicle(o.plate);
+      const currentKm = v ? v.km : o.kmEnd;
+      const stopsHtml = (o.stops || []).map(stop => {
+        const chk = (o.checkins || []).find(c => c.stop === stop);
+        return `
+          <div class="stop-checkin-card ${chk ? "done" : ""}">
+            <div>
+              <strong>${stop}</strong><br>
+              <small style="color:#556b67;">${chk ? `Concluído às ${chk.time} (${formatKM(chk.km)} km)` : "Aguardando check-in"}</small>
+            </div>
+            ${chk
+              ? `<span class="badge badge-green">✓ OK</span>`
+              : `<button class="btn btn-primary btn-sm" onclick="driverCheckin('${o.id}', '${stop.replace(/'/g, "\\'")}')">Fazer Check-in</button>`
+            }
+          </div>
+        `;
+      }).join("");
+
+      container.innerHTML = `
+        <div class="alert-success" style="margin-bottom:14px;">
+          <strong>${o.client}</strong> &rarr; ${o.city}<br>
+          Placa: <strong>${o.plate}</strong> &bull; Motorista: <strong>${o.driver}</strong><br>
+          Hodômetro atual: <strong>${formatKM(currentKm)} km</strong> &bull; Jornada: <strong>${o.startTime} - ${o.endTime}</strong>
+        </div>
+
+        <button class="btn btn-forest driver-big-btn" onclick="driverStartJourney('${o.id}')">
+          ▶ Iniciar Jornada Agora (Gravar Horário Real)
+        </button>
+
+        <h3 style="font-size:0.95rem; color:var(--forest); margin:16px 0 8px;">Check-in de Paradas Obrigatórias</h3>
+        ${stopsHtml || "<p>Nenhuma parada obrigatória listada.</p>"}
+
+        <hr style="border:none; border-top:1px solid var(--gray); margin:16px 0;" />
+        <button class="btn btn-green driver-big-btn" onclick="openFinishModal('${o.id}')">
+          ■ Encerrar Jornada &amp; Atualizar KM da Frota
+        </button>
+      `;
+    }
+
+    function driverStartJourney(id) {
+      const o = state.orders.find(x => x.id === id);
+      if (!o) return;
+      o.startTime = new Date().toTimeString().slice(0, 5);
+      o.status = "Em Trânsito";
+      saveState();
+      renderAll();
+      addLog(`Motorista iniciou jornada da ordem ${o.id} às ${o.startTime}.`);
+      showToast(`Jornada iniciada às ${o.startTime}`);
+      maybeAutoSyncOrder(o);
+    }
+
+    function driverCheckin(id, stopName) {
+      const o = state.orders.find(x => x.id === id);
+      if (!o) return;
+      const v = findVehicle(o.plate);
+      const suggestedKm = v ? v.km : o.kmEnd;
+      const kmInput = prompt(`Informe o KM no momento do check-in (${stopName}):`, suggestedKm);
+      if (kmInput === null) return;
+      const kmVal = Number(kmInput) || suggestedKm;
+      const timeNow = new Date().toTimeString().slice(0, 5);
+      o.checkins = o.checkins || [];
+      o.checkins.push({ stop: stopName, time: timeNow, km: kmVal });
+      if (v && kmVal > v.km) v.km = kmVal;
+      if (kmVal > o.kmEnd) o.kmEnd = kmVal;
+      saveState();
+      renderAll();
+      addLog(`Check-in '${stopName}' na OC ${o.id} às ${timeNow} (${formatKM(kmVal)} km).`);
+      showToast(`Check-in registrado: ${stopName}`);
+      maybeAutoSyncOrder(o, "CHECKIN_PARADA");
+    }
+
+    /* GOOGLE SHEETS INTEGRATION */
+    function buildSheetPayload(o, tipo = "UPSERT_ORDEM") {
+      const v = findVehicle(o.plate) || { model: "", km: o.kmEnd, nextRev: 50000 };
+      const st = getMaintStatus(v);
+      const total = (o.stops || []).length;
+      const done = (o.checkins || []).length;
+      const chkLabel = done === total && total > 0 ? `Concluído (${done}/${total})` : (done > 0 ? `Em Andamento (${done}/${total})` : `Pendente (0/${total})`);
+      return {
+        tipo,
+        spreadsheetId: SPREADSHEET_ID,
+        targetGid: TARGET_GID,
+        aba: "Ordens_e_Frota",
+        ordemCarregamento: o.id,
+        data: o.date,
+        empresaCliente: o.client,
+        cidadeDestino: o.city,
+        placaVeiculo: o.plate,
+        modeloConjunto: v.model,
+        motorista: o.driver,
+        kmInicial: Number(o.kmStart),
+        kmFinal: Number(o.kmEnd),
+        kmRodado: Math.max(0, Number(o.kmEnd) - Number(o.kmStart)),
+        kmAtualFrota: Number(v.km),
+        kmProximaRevisao: Number(v.nextRev),
+        kmRestanteRevisao: Number(st.remaining),
+        statusManutencao: st.label,
+        inicioJornada: o.startTime,
+        fimJornada: o.endTime,
+        duracaoJornada: calcDuration(o.startTime, o.endTime),
+        paradasObrigatorias: (o.stops || []).join("; "),
+        checkinParadas: chkLabel,
+        horarioCheckinParadas: (o.checkins || []).map(c => c.time).join(" / ") || "-",
+        kmCheckinParadas: (o.checkins || []).map(c => c.km).join(" / ") || String(o.kmStart),
+        statusOperacao: o.status,
+        observacoes: o.notes || ""
+      };
+    }
+
+    function updateSyncBadge() {
+      const dot = document.getElementById("syncDot");
+      const text = document.getElementById("syncStatusText");
+      if (state.sheetsUrl && state.sheetsUrl.includes("/exec")) {
+        dot.className = "dot dot-green";
+        text.textContent = state.autoSync ? "Auto-Sync ativo" : "Sheets conectado";
+      } else {
+        dot.className = "dot dot-gold";
+        text.textContent = "Sheets não conectado";
+      }
+    }
+
+    function saveSheetsConfig() {
+      state.sheetsUrl = document.getElementById("appsScriptUrl").value.trim();
+      state.autoSync = document.getElementById("autoSyncToggle").checked;
+      saveState();
+      addLog("Configuração do Google Sheets salva.");
+      showToast("Configuração salva!");
+    }
+
+    async function sendPayloadToSheets(payload) {
+      if (!state.sheetsUrl || !state.sheetsUrl.includes("/exec")) {
+        addLog("Aviso: Cole uma URL /exec válida para sincronizar.");
+        return false;
+      }
+      try {
+        await fetch(state.sheetsUrl, {
+          method: "POST",
+          mode: "no-cors",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload)
+        });
+        addLog(`Enviado para Google Sheets: ${payload.ordemCarregamento} (${payload.tipo})`);
+        return true;
+      } catch (err) {
+        addLog(`Erro ao enviar ${payload.ordemCarregamento}: ${err.message}`);
+        return false;
+      }
+    }
+
+    function maybeAutoSyncOrder(order, tipo = "UPSERT_ORDEM") {
+      if (state.autoSync && state.sheetsUrl && state.sheetsUrl.includes("/exec")) {
+        sendPayloadToSheets(buildSheetPayload(order, tipo));
+      }
+    }
+
+    async function syncAllToSheets() {
+      saveSheetsConfig();
+      if (!state.sheetsUrl || !state.sheetsUrl.includes("/exec")) {
+        alert("Cole primeiro a URL /exec do seu Google Apps Script.");
+        return;
+      }
+      let ok = 0;
+      for (const o of state.orders) {
+        const res = await sendPayloadToSheets(buildSheetPayload(o, "UPSERT_ORDEM"));
+        if (res) ok++;
+      }
+      showToast(`Sincronização enviada (${ok}/${state.orders.length} ordens)!`);
+    }
+
+    async function testSheetsConnection() {
+      saveSheetsConfig();
+      if (!state.sheetsUrl || !state.sheetsUrl.includes("/exec")) {
+        alert("Cole primeiro a URL /exec do seu Google Apps Script.");
+        return;
+      }
+      try {
+        const res = await fetch(state.sheetsUrl, { method: "GET" });
+        const json = await res.json();
+        addLog(`Conexão OK! Linhas encontradas na planilha: ${(json.rows || []).length}`);
+        showToast("Conexão com Google Sheets confirmada!");
+      } catch (e) {
+        addLog(`Teste GET retornou: ${e.message}. Verifique se 'Quem tem acesso' está como 'Qualquer pessoa'.`);
+        showToast("Erro ao testar GET. Confira o log.");
+      }
+    }
+
+    async function pullFromSheets() {
+      saveSheetsConfig();
+      if (!state.sheetsUrl || !state.sheetsUrl.includes("/exec")) {
+        alert("Cole primeiro a URL /exec do seu Google Apps Script.");
+        return;
+      }
+      try {
+        const res = await fetch(state.sheetsUrl);
+        const json = await res.json();
+        if (!json.rows || !json.rows.length) {
+          addLog("Planilha vazia ou sem linhas de dados.");
+          return;
+        }
+        addLog(`Leitura concluída: ${json.rows.length} registros lidos da planilha.`);
+        showToast(`Lidos ${json.rows.length} registros da planilha.`);
+      } catch (err) {
+        addLog(`Erro na leitura: ${err.message}`);
+        showToast("Falha ao ler dados da planilha.");
+      }
+    }
+
+    function exportToCSV() {
+      const headers = [
+        "Aba","Ordem_Carregamento","Data","Empresa_Cliente","Cidade_Destino","Placa_Veiculo",
+        "Modelo_Conjunto","Motorista","KM_Inicial","KM_Final","KM_Rodado","KM_Atual_Frota",
+        "KM_Proxima_Revisao","KM_Restante_Revisao","Status_Manutencao","Inicio_Jornada",
+        "Fim_Jornada","Duracao_Jornada","Paradas_Obrigatorias","Checkin_Paradas",
+        "Horario_Checkin_Paradas","KM_Checkin_Paradas","Status_Operacao","Observacoes"
+      ];
+      const rows = state.orders.map(o => {
+        const p = buildSheetPayload(o);
+        return [
+          p.aba, p.ordemCarregamento, p.data, p.empresaCliente, p.cidadeDestino, p.placaVeiculo,
+          p.modeloConjunto, p.motorista, p.kmInicial, p.kmFinal, p.kmRodado, p.kmAtualFrota,
+          p.kmProximaRevisao, p.kmRestanteRevisao, p.statusManutencao, p.inicioJornada,
+          p.fimJornada, p.duracaoJornada, p.paradasObrigatorias, p.checkinParadas,
+          p.horarioCheckinParadas, p.kmCheckinParadas, p.statusOperacao, p.observacoes
+        ].map(val => `"${String(val).replace(/"/g, '""')}"`).join(",");
+      });
+      const csv = "\uFEFF" + [headers.join(","), ...rows].join("\n");
+      const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "LOGSIM_Base_Completa_Operacao_e_Frota.csv";
+      a.click();
+      URL.revokeObjectURL(url);
+      addLog("Arquivo CSV exportado com sucesso.");
+      showToast("CSV exportado!");
+    }
+
+    function resetDemoData() {
+      if (!confirm("Restaurar todos os dados iniciais de demonstração?")) return;
+      state.fleet = JSON.parse(JSON.stringify(DEFAULT_FLEET));
+      state.orders = JSON.parse(JSON.stringify(DEFAULT_ORDERS));
+      saveState();
+      renderAll();
+      addLog("Dados de demonstração restaurados.");
+      showToast("Dados restaurados.");
+    }
+
+    function renderLogs() {
+      const box = document.getElementById("syncLog");
+      box.innerHTML = (state.logs || []).map(l => `<div class="log-entry">${l}</div>`).join("");
+    }
+
+    function getAppsScriptCode() {
+      return `const SPREADSHEET_ID = "${SPREADSHEET_ID}";
+const TARGET_GID = ${TARGET_GID};
+
+function getTargetSheet_() {
+  const ss = SpreadsheetApp.openById(SPREADSHEET_ID);
+  const sheets = ss.getSheets();
+  return sheets.find(s => s.getSheetId() === TARGET_GID) || sheets[0];
+}
+
+function doGet() {
+  const sheet = getTargetSheet_();
+  const values = sheet.getDataRange().getValues();
+  const headers = values.shift() || [];
+  const rows = values.map(r => {
+    const obj = {};
+    headers.forEach((h, i) => obj[h] = r[i]);
+    return obj;
+  });
+  return ContentService
+    .createTextOutput(JSON.stringify({ status: "ok", rows }))
+    .setMimeType(ContentService.MimeType.JSON);
+}
+
+function doPost(e) {
+  const lock = LockService.getScriptLock();
+  lock.waitLock(10000);
+  try {
+    const sheet = getTargetSheet_();
+    const d = JSON.parse(e.postData.contents);
+    const values = sheet.getDataRange().getValues();
+    const rowData = [
+      d.aba || "Ordens_e_Frota",
+      d.ordemCarregamento || "",
+      d.data || "",
+      d.empresaCliente || "",
+      d.cidadeDestino || "",
+      d.placaVeiculo || "",
+      d.modeloConjunto || "",
+      d.motorista || "",
+      Number(d.kmInicial || 0),
+      Number(d.kmFinal || 0),
+      Number(d.kmRodado || 0),
+      Number(d.kmAtualFrota || 0),
+      Number(d.kmProximaRevisao || 0),
+      Number(d.kmRestanteRevisao || 0),
+      d.statusManutencao || "",
+      d.inicioJornada || "",
+      d.fimJornada || "",
+      d.duracaoJornada || "",
+      d.paradasObrigatorias || "",
+      d.checkinParadas || "",
+      d.horarioCheckinParadas || "",
+      d.kmCheckinParadas || "",
+      d.statusOperacao || "Em Trânsito",
+      d.observacoes || ""
+    ];
+
+    // UPSERT por Ordem_Carregamento (coluna B = índice 1)
+    let foundRow = -1;
+    for (let i = 1; i < values.length; i++) {
+      if (String(values[i][1]) === String(d.ordemCarregamento)) {
+        foundRow = i + 1;
+        break;
+      }
+    }
+    if (foundRow > 0) {
+      sheet.getRange(foundRow, 1, 1, rowData.length).setValues([rowData]);
+    } else {
+      sheet.appendRow(rowData);
+    }
+
+    return ContentService
+      .createTextOutput(JSON.stringify({ status: "ok", updated: foundRow > 0 }))
+      .setMimeType(ContentService.MimeType.JSON);
+  } catch (err) {
+    return ContentService
+      .createTextOutput(JSON.stringify({ status: "error", message: err.message }))
+      .setMimeType(ContentService.MimeType.JSON);
+  } finally {
+    lock.releaseLock();
+  }
+}`;
+    }
+
+    function renderAppsScriptBox() {
+      document.getElementById("appsScriptCodeBox").textContent = getAppsScriptCode();
+    }
+
+    function copyAppsScript() {
+      navigator.clipboard.writeText(getAppsScriptCode()).then(() => {
+        showToast("Código Google Apps Script copiado!");
+      });
+    }
+
+    /* INIT */
+    if (localStorage.getItem(AUTH_KEY) === "1") {
+      enterApp();
+    }
+  </script>
+</body>
+</html>
